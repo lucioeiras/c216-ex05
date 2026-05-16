@@ -1,8 +1,10 @@
 from fastapi import FastAPI, HTTPException, status
-from models import Student, StudentCreate, StudentUpdate
-from database import db
+
+from app.database import db
+from app.models import Student, StudentCreate, StudentUpdate
 
 app = FastAPI()
+
 
 @app.post("/api/v1/alunos/", response_model=Student, status_code=status.HTTP_201_CREATED)
 def criar_aluno(student_create: StudentCreate):
@@ -18,40 +20,43 @@ def list():
     return db.list()
 
 
-@app.get("/api/v1/alunos/{aluno_id}", response_model=Student)
-def find(aluno_id: str):
-    student = db.find(aluno_id)
+@app.get("/api/v1/alunos/{student_id}", response_model=Student)
+def find(student_id: str):
+    student = db.find(student_id)
 
     if not student:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Aluno com ID '{aluno_id}' não encontrado",
+            detail=f"Aluno com ID '{student_id}' não encontrado",
         )
-    
+
     return student
 
 
-@app.patch("/api/v1/alunos/{aluno_id}", response_model=Student)
-def update(aluno_id: str, aluno_update: StudentUpdate):
-    student = db.update(aluno_id, aluno_update)
+@app.patch("/api/v1/alunos/{student_id}", response_model=Student)
+def update(student_id: str, updated_student: StudentUpdate):
+    try:
+        student = db.update(student_id, updated_student)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
     if not student:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Aluno com ID '{aluno_id}' não encontrado",
+            detail=f"Aluno com ID '{student_id}' não encontrado",
         )
-    
+
     return student
 
 
-@app.delete("/api/v1/alunos/{aluno_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete(aluno_id: str):
-    student = db.delete(aluno_id)
+@app.delete("/api/v1/alunos/{student_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete(student_id: str):
+    student = db.delete(student_id)
 
     if not student:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Aluno com ID '{aluno_id}' não encontrado",
+            detail=f"Aluno com ID '{student_id}' não encontrado",
         )
 
 

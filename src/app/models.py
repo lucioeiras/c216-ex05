@@ -7,13 +7,16 @@ class StudentBase(BaseModel):
     email: EmailStr
     course: str
 
+
 class StudentCreate(StudentBase):
     pass
+
 
 class StudentUpdate(BaseModel):
     name: Optional[str] = None
     email: Optional[EmailStr] = None
     course: Optional[str] = None
+
 
 class Student(StudentBase):
     id: str

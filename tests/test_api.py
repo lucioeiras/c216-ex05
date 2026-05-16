@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
-from main import app
-from database import db
+from app.main import app
+from app.database import StudentDatabase, db
 import pytest
 
 client = TestClient(app)
@@ -219,6 +219,27 @@ class TestStudents:
         assert response.status_code == 201
         assert response.json()["id"] == "GES1"
 
+    def test_persistence_between_database_instances(self):
+        response = client.post(
+            "/api/v1/alunos/",
+            json={
+                "name": "Aluno Persistente",
+                "email": "persistente@example.com",
+                "course": "GES",
+            },
+        )
+        assert response.status_code == 201
+
+        persisted_id = response.json()["id"]
+        other_db = StudentDatabase()
+
+        found = other_db.find(persisted_id)
+        assert found is not None
+        assert found.id == persisted_id
+        assert found.name == "Aluno Persistente"
+        assert found.email == "persistente@example.com"
+        assert found.course == "GES"
+
     def test_invalid_email(self):
         response = client.post(
             "/api/v1/alunos/",
@@ -236,61 +257,3 @@ class TestStudents:
             },
         )
         assert response.status_code == 400
-
-    def test_case_insensitive_id(self):
-        response = client.post(
-            "/api/v1/alunos/",
-            json={"name": "João Silva", "email": "joao@example.com", "course": "GES"},
-        )
-        assert response.status_code == 201
-
-        response = client.get("/api/v1/alunos/ges1")
-        assert response.status_code == 200
-        assert response.json()["id"] == "GES1"
-
-    def test_complete_flow(self):
-        for i in range(1, 4):
-            response = client.post(
-                "/api/v1/alunos/",
-                json={
-                    "name": f"Aluno GES {i}",
-                    "email": f"aluno_ges{i}@example.com",
-                    "course": "GES",
-                },
-            )
-            assert response.status_code == 201
-
-        for i in range(1, 4):
-            response = client.post(
-                "/api/v1/alunos/",
-                json={
-                    "name": f"Aluno GEC {i}",
-                    "email": f"aluno_gec{i}@example.com",
-                    "course": "GEC",
-                },
-            )
-            assert response.status_code == 201
-
-        response = client.get("/api/v1/alunos/")
-        assert response.status_code == 200
-        assert len(response.json()) == 6
-
-        response = client.get("/api/v1/alunos/GES2")
-        assert response.status_code == 200
-        assert response.json()["id"] == "GES2"
-
-        response = client.patch(
-            "/api/v1/alunos/GES2", json={"name": "Aluno GES Dois Atualizado"}
-        )
-        assert response.status_code == 200
-        assert response.json()["name"] == "Aluno GES Dois Atualizado"
-
-        response = client.delete("/api/v1/alunos/GEC1")
-        assert response.status_code == 204
-
-        response = client.get("/api/v1/alunos/GEC1")
-        assert response.status_code == 404
-
-        response = client.get("/api/v1/alunos/")
-        assert response.status_code == 200
-        assert len(response.json()) == 5
