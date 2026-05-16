@@ -1,3 +1,3 @@
-from app.database import db
-from app.main import app
-from app.models import Student, StudentCreate, StudentUpdate
+from .database import db
+from .main import app
+from .models import Student, StudentCreate, StudentUpdate

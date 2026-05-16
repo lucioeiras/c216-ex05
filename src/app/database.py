@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
-from app.models import Student, StudentCreate, StudentUpdate
+from .models import Student, StudentCreate, StudentUpdate
 
 
 load_dotenv()

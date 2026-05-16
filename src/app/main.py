@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, status
 
-from app.database import db
-from app.models import Student, StudentCreate, StudentUpdate
+from .database import db
+from .models import Student, StudentCreate, StudentUpdate
 
 app = FastAPI()
 

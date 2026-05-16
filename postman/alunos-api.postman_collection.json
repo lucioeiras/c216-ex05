@@ -1,0 +1,244 @@
+{
+  "info": {
+    "_postman_id": "f7f6f0aa-2d8f-4d11-8b5a-4de90f5c2f10",
+    "name": "Alunos API",
+    "description": "Collection para testar a API de alunos com PostgreSQL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Reset database",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alunos/",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "alunos", ""]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 204', function () {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create student GES",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"João Silva\",\n  \"email\": \"joao@example.com\",\n  \"course\": \"GES\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alunos/",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "alunos", ""]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test('response has student id', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.have.property('id');",
+              "  pm.expect(body.id).to.equal('GES1');",
+              "  pm.environment.set('studentIdGes', body.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create student GEC",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Maria Santos\",\n  \"email\": \"maria@example.com\",\n  \"course\": \"GEC\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alunos/",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "alunos", ""]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test('response has student id', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.equal('GEC1');",
+              "  pm.environment.set('studentIdGec', body.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alunos/",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "alunos", ""]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('returns array', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.be.an('array');",
+              "  pm.expect(body.length).to.be.greaterThan(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get student by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alunos/{{studentIdGes}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "alunos", "{{studentIdGes}}"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('returns the selected student', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.equal(pm.environment.get('studentIdGes'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update student",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"João Santos\",\n  \"email\": \"joao.santos@example.com\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alunos/{{studentIdGes}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "alunos", "{{studentIdGes}}"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('student was updated', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.name).to.equal('João Santos');",
+              "  pm.expect(body.email).to.equal('joao.santos@example.com');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete student",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/alunos/{{studentIdGec}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "alunos", "{{studentIdGec}}"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 204', function () {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
